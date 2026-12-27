@@ -1,0 +1,8 @@
+body{margin:0;background:#f5f6f7;color:#17202a;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.rangka{display:flex;min-height:100vh}nav{width:200px;background:#fff;border-right:1px solid #ccd1d6;padding:16px;display:flex;flex-direction:column;gap:16px}
+main{flex:1;min-width:0;padding:16px;overflow-x:auto}
+input,select,button{font:inherit;padding:6px 8px;border:1px solid #9aa4ae;border-radius:4px;background:#fff}
+button{cursor:pointer}.utama{background:#0b5cab;border-color:#0b5cab;color:#fff}:focus-visible{outline:3px solid #0b5cab;outline-offset:1px}
+table{border-collapse:collapse;width:100%;background:#fff;min-width:950px}th,td{border:1px solid #ccd1d6;padding:4px 6px;height:44px;text-align:left}
+td input,td select{width:100%;box-sizing:border-box;border-color:transparent}.hari td{background:#e7ebef;font-weight:600}.hari input{width:auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
