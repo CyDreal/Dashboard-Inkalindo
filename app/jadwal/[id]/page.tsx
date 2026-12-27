@@ -3,6 +3,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { db, cek } from '@/lib/db';
 import { Tombol } from '../../ikon';
+import { buatDocx } from '@/lib/ekspor';
 type Sesi = { key: string; tipe: string; mapel_id: number | null; teori_praktik: string | null; keterangan: string | null; nama_kegiatan: string | null; jp: number | null; durasi_menit: number; jeda_sebelum_menit: number; sampai_selesai: boolean; media: string; orang: string };
 type Hari = { id: number; nomor_hari: number; tanggal: string | null; mode: string; jam_mulai: string; sesi: Sesi[] };
 type Mp = { id: number; nomor: number; nama: string; jp_teori: number; jp_praktik: number };
@@ -56,6 +57,21 @@ export default function Editor() {
     if (!confirm('Sahkan jadwal ini? Jadwal tetap bisa diubah.')) return;
     cek(await db.from('jadwal').update({ status: 'disahkan', disahkan_pada: new Date().toISOString() }).eq('id', id)); await muat();
   };
+  const panjang = (iso: string, o: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'long', year: 'numeric' }) => new Date(iso).toLocaleDateString('id-ID', { ...o, timeZone: 'UTC' });
+  const ekspor = async () => {
+    if (hari.some(h => !h.tanggal)) return alert('Isi semua tanggal, lalu simpan sebelum mengunduh.');
+    const ttd = prompt('Tanggal di atas tanda tangan', panjang(new Date().toISOString())); if (!ttd) return;
+    const urut = hari.map(h => h.tanggal!).sort(); const off = hari.filter(h => h.mode === 'offline').map(h => h.tanggal!).sort();
+    const file = await buatDocx(await (await fetch('/template-penyusun.docx')).arrayBuffer(), {
+      periode: `Blended Learning, ${panjang(hari.find(h => h.nomor_hari === 1)?.tanggal ?? urut[0])} – ${panjang(urut.at(-1)!)}${info.status === 'draft' ? ' (DRAFT)' : ''}`,
+      rentangOffline: off.length ? `Semarang, ${panjang(off[0])} s.d ${panjang(off.at(-1)!)}` : '', ttd: `Semarang, ${ttd}`,
+      hari: hari.map(h => { const w = waktu(h); return { mode: h.mode, judul: `Hari ke-${h.nomor_hari} (${panjang(h.tanggal!, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })})`,
+        baris: h.sesi.map((s, i) => { const m = mp.find(x => x.id === s.mapel_id);
+          return { materi: !!m, jam: !s.durasi_menit && !s.sampai_selesai ? '' : `${jam(w[i][0])}-${s.sampai_selesai ? 'selesai' : jam(w[i][1])}`, jp: s.jp ? String(s.jp) : '-',
+            kegiatan: m ? [`MP ${m.nomor}${s.teori_praktik ? ` (${s.teori_praktik === 'teori' ? 'Teori' : 'Praktek'})` : ''}${s.keterangan ? `: ${s.keterangan}` : ''}`, m.nama] : (s.nama_kegiatan ?? '').split('\n'), orang: s.orang, media: s.media || '-' }; }) }; })
+    });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([file as BlobPart])); a.download = `${info.status === 'draft' ? 'DRAFT ' : ''}Jadwal ${info.nama}.docx`; a.click(); URL.revokeObjectURL(a.href);
+  };
   const teori = new Set(hari.flatMap(h => h.sesi).filter(s => s.teori_praktik === 'teori').map(s => s.mapel_id));
   const sudah = new Set<number | null>(); const awas: string[] = []; const total = new Map<number, number>();
   hari.forEach(h => { const w = waktu(h); if (h.tanggal && new Date(h.tanggal).getUTCDay() % 6 === 0) awas.push(`Hari ke-${h.nomor_hari} jatuh pada akhir pekan. Ubah tanggalnya jika tidak disengaja.`); h.sesi.forEach((s, i) => {
@@ -67,7 +83,7 @@ export default function Editor() {
     <div className="atas"><h1>{info.nama}</h1>
       <p role="status">{info.status === 'draft' ? 'Draft' : 'Disahkan'}. {kotor ? 'Belum disimpan, simpan sebelum mengesahkan.' : 'Semua perubahan tersimpan.'}</p>
       <button disabled={!lalu.length} onClick={() => { setHari(lalu.at(-1)!); setLalu(lalu.slice(0, -1)); setKotor(true); }}>Urungkan</button>
-      <button className={kotor ? 'utama' : ''} disabled={!kotor} onClick={simpan}>Simpan</button><button className={kotor ? '' : 'utama'} disabled={kotor} onClick={sahkan}>Sahkan</button></div>
+      <button className={kotor ? 'utama' : ''} disabled={!kotor} onClick={simpan}>Simpan</button><button className={kotor ? '' : 'utama'} disabled={kotor} onClick={sahkan}>Sahkan</button><button disabled={kotor} onClick={ekspor}>Unduh Word</button></div>
     <datalist id="orang">{orang.map(o => <option key={o} value={o} />)}</datalist><datalist id="media">{media.map(m => <option key={m} value={m} />)}</datalist>
     {awas.filter(a => a.includes('akhir pekan')).map(a => <p key={a} className="awas" role="alert">{a}</p>)}
     <table className="jadwal"><colgroup>{[112, 46, undefined, '23%', '19%', 166].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
