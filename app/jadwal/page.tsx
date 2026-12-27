@@ -10,6 +10,7 @@ export default function Daftar() {
   return (<>
     <h1>Jadwal pelatihan</h1>
     <form className="bar" onSubmit={async e => { e.preventDefault(); const f = new FormData(e.currentTarget);
+      if (['online', 'offline'].some(k => f.get(k) && new Date(String(f.get(k))).getUTCDay() % 6 === 0)) return alert('Tanggal mulai jatuh pada Sabtu atau Minggu. Pilih hari kerja.');
       const id = cek(await db.rpc('salin_jadwal', { p_sumber: Number(f.get('sumber')), p_nama: f.get('nama'), p_online: f.get('online'), p_offline: f.get('offline') || null }));
       router.push(`/jadwal/${id}`); }}>
       <label>Salin dari<br /><select name="sumber" key={list.length}>{list.map(j => <option key={j.id} value={j.id}>{j.nama}</option>)}</select></label>

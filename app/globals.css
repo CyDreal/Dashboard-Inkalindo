@@ -1,15 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap');
-:root{--kertas:#f4f6f5;--tinta:#14261f;--hutan:#0f5c42;--muda:#e0ebe5;--garis:#c3d1ca;--merah:#a3162c}
+:root{--kertas:#f4f6f5;--tinta:#14261f;--hutan:#0f5c42;--muda:#e0ebe5;--garis:#c3d1ca;--tepi:#73877d;--merah:#a3162c}
 body{margin:0;background:var(--kertas);color:var(--tinta);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:light}
 h1{font-size:22px;font-weight:600;margin:0 0 4px}a{color:var(--hutan)}
-.rangka{display:flex;min-height:100vh}nav{flex:0 0 200px;background:var(--hutan);padding:20px 16px;display:flex;flex-direction:column;gap:14px}nav strong,nav a{color:#fff;text-decoration:none}nav button{margin-top:24px}
-main{flex:1;min-width:0;padding:20px;overflow-x:auto}
-input,select,textarea,button{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--garis);border-radius:4px;background:#fff}
-button{cursor:pointer}button:disabled{opacity:.35;cursor:default}.utama{background:var(--hutan);border-color:var(--hutan);color:#fff}:focus-visible{outline:3px solid #d08a00;outline-offset:1px}
-table{border-collapse:collapse;width:100%;background:#fff}table.jadwal{min-width:1240px;table-layout:fixed}th,td{border:1px solid var(--garis);padding:4px 6px;height:44px;text-align:left}th{font-weight:600;background:var(--muda)}
+.rangka{display:flex;min-height:100vh}nav{flex:0 0 184px;box-sizing:border-box;height:100vh;position:sticky;top:0;background:var(--hutan);padding:12px 8px;display:flex;flex-direction:column;gap:4px}
+nav a,nav button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;color:#fff;text-decoration:none;background:transparent;border:0;border-radius:4px;white-space:nowrap}
+nav a[aria-current],nav a:hover,nav button:hover{background:#ffffff29}.ciut nav{flex-basis:56px}.ciut nav span{display:none}nav :focus-visible{outline-color:#fff}
+main{flex:1;min-width:0;padding:0 16px 24px}main>h1{padding-top:12px}
+input,select,textarea,button{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--tepi);border-radius:4px;background:#fff}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}.utama{background:var(--hutan);border-color:var(--hutan);color:#fff}:focus-visible{outline:3px solid #a85f00;outline-offset:1px}
+table{border-collapse:collapse;width:100%;background:#fff}table.jadwal{min-width:940px;table-layout:fixed;font-size:13px}table.jadwal th{position:sticky;top:56px;z-index:2}th,td{border:1px solid var(--garis);padding:2px 4px;height:44px;text-align:left}th{font-weight:600;background:var(--muda)}
 td input,td select,td textarea{width:100%;box-sizing:border-box;border-color:transparent;background:transparent}td input:hover,td textarea:hover,td select:hover{border-color:var(--garis)}textarea{resize:vertical;field-sizing:content}
 .hari td{background:var(--hutan);color:#fff;font-weight:600;border-color:var(--hutan)}.hari input{width:auto;background:#fff;color:var(--tinta)}.hari input[type=number]{width:64px;font-size:18px}
-tr.sasaran td{box-shadow:inset 0 3px var(--hutan)}.ikon{padding:4px;margin-right:2px;line-height:0;vertical-align:middle}.seret{cursor:grab}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.awas{color:var(--merah)}
+tr.sasaran td{box-shadow:inset 0 3px var(--hutan)}.ikon{width:24px;height:28px;padding:0;margin-right:2px;line-height:0;vertical-align:middle}.ikon svg{width:14px}span.ikon{display:inline-block;line-height:28px;text-align:center}.seret{cursor:grab}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}.awas{color:var(--merah)}
 dialog{border:1px solid var(--garis);border-radius:6px;max-width:560px}
-@media(max-width:700px){.rangka{display:block}nav{flex-direction:row;flex-wrap:wrap}nav button{margin:0}}
+.atas{position:sticky;top:0;z-index:3;height:56px;display:flex;gap:8px;align-items:center;background:var(--kertas)}.atas h1{font-size:18px;margin:0}.atas p{margin:0 auto 0 8px}
+td input,td select,td textarea{padding:4px}input[type=time]::-webkit-calendar-picker-indicator{display:none}
+@media(max-width:1100px){main{overflow-x:auto}table.jadwal th{position:static}}
+@media(max-width:700px){nav{flex-basis:56px}nav span{display:none}}

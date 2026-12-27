@@ -58,18 +58,19 @@ export default function Editor() {
   };
   const teori = new Set(hari.flatMap(h => h.sesi).filter(s => s.teori_praktik === 'teori').map(s => s.mapel_id));
   const sudah = new Set<number | null>(); const awas: string[] = []; const total = new Map<number, number>();
-  hari.forEach(h => { const w = waktu(h); h.sesi.forEach((s, i) => {
+  hari.forEach(h => { const w = waktu(h); if (h.tanggal && new Date(h.tanggal).getUTCDay() % 6 === 0) awas.push(`Hari ke-${h.nomor_hari} jatuh pada akhir pekan. Ubah tanggalnya jika tidak disengaja.`); h.sesi.forEach((s, i) => {
     if (s.nama_kegiatan === 'Ishoma' && (w[i][0] < 660 || w[i][0] > 780)) awas.push(`Hari ke-${h.nomor_hari}: ishoma mulai ${jam(w[i][0])}.`);
     if (!s.mapel_id) return; total.set(s.mapel_id, (total.get(s.mapel_id) ?? 0) + (s.jp ?? 0));
     if (s.teori_praktik === 'teori') sudah.add(s.mapel_id); else if (teori.has(s.mapel_id) && !sudah.has(s.mapel_id)) { awas.push(`Hari ke-${h.nomor_hari}: ${judul(s)} mendahului teori.`); sudah.add(s.mapel_id); } }); });
   const jatuh = (tujuan: (a: Posisi) => void) => ({ onDragOver: (e: React.DragEvent<HTMLTableRowElement>) => { e.preventDefault(); e.currentTarget.classList.add('sasaran'); }, onDragLeave: (e: React.DragEvent<HTMLTableRowElement>) => e.currentTarget.classList.remove('sasaran'), onDrop: (e: React.DragEvent<HTMLTableRowElement>) => { e.preventDefault(); e.currentTarget.classList.remove('sasaran'); if (seret.current) tujuan(seret.current); seret.current = null; } });
   return (<>
-    <h1>{info.nama}</h1>
-    <div className="bar"><span>{info.status === 'draft' ? 'Draft' : 'Disahkan'}. {kotor ? 'Ada perubahan yang belum disimpan.' : 'Tersimpan.'}</span>
+    <div className="atas"><h1>{info.nama}</h1>
+      <p role="status">{info.status === 'draft' ? 'Draft' : 'Disahkan'}. {kotor ? 'Belum disimpan, simpan sebelum mengesahkan.' : 'Semua perubahan tersimpan.'}</p>
       <button disabled={!lalu.length} onClick={() => { setHari(lalu.at(-1)!); setLalu(lalu.slice(0, -1)); setKotor(true); }}>Urungkan</button>
-      <button disabled={!kotor} onClick={simpan}>Simpan</button><button className="utama" disabled={kotor} onClick={sahkan}>Sahkan</button></div>
+      <button className={kotor ? 'utama' : ''} disabled={!kotor} onClick={simpan}>Simpan</button><button className={kotor ? '' : 'utama'} disabled={kotor} onClick={sahkan}>Sahkan</button></div>
     <datalist id="orang">{orang.map(o => <option key={o} value={o} />)}</datalist><datalist id="media">{media.map(m => <option key={m} value={m} />)}</datalist>
-    <table className="jadwal"><colgroup>{[160, 64, undefined, 300, 250, 184].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
+    {awas.filter(a => a.includes('akhir pekan')).map(a => <p key={a} className="awas" role="alert">{a}</p>)}
+    <table className="jadwal"><colgroup>{[112, 46, undefined, '23%', '19%', 166].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
       <thead><tr><th>Jam (WIB)</th><th>JP</th><th>Kegiatan</th><th>Pengajar/Pelaksana</th><th>Media Komunikasi</th><th>Atur</th></tr></thead><tbody>
       {hari.map((h, k) => { const w = waktu(h); return <Fragment key={h.id}>
         <tr className="hari" {...jatuh(([l, n]) => l !== k && pratinjau(d => { d[k].sesi.push(...d[l].sesi.splice(n, 1)); }))}><td colSpan={6}>
@@ -77,7 +78,7 @@ export default function Editor() {
           <input type="date" aria-label="Tanggal" value={h.tanggal ?? ''} onChange={e => e.target.value && tanggal(k, e.target.value)} />{' '}
           {h.tanggal && new Date(h.tanggal).toLocaleDateString('id-ID', { weekday: 'long', timeZone: 'UTC' })}, {h.mode}, mulai <input type="time" aria-label="Jam mulai" value={h.jam_mulai.slice(0, 5)} onChange={e => e.target.value && ubah(d => { d[k].jam_mulai = e.target.value; })} /></td></tr>
         {h.sesi.map((s, i) => <tr key={s.key} {...jatuh(a => tukar(a, [k, i]))}>
-          <td>{jam(w[i][0])}–{s.sampai_selesai ? 'selesai' : s.tipe === 'materi' || !s.durasi_menit ? jam(w[i][1]) : <input type="time" aria-label="Jam selesai" style={{ width: 96 }} value={jam(w[i][1], ':')} onChange={e => { const v = menit(e.target.value) - w[i][0]; if (v > 0) isi(k, i, { durasi_menit: v }); }} />}</td>
+          <td>{jam(w[i][0])}–{s.sampai_selesai ? 'selesai' : s.tipe === 'materi' || !s.durasi_menit ? jam(w[i][1]) : <input type="time" aria-label="Jam selesai" style={{ width: 48, padding: 0 }} value={jam(w[i][1], ':')} onChange={e => { const v = menit(e.target.value) - w[i][0]; if (v > 0) isi(k, i, { durasi_menit: v }); }} />}</td>
           <td><input type="number" min={1} aria-label="JP" value={s.jp ?? ''} onChange={e => { const v = Number(e.target.value) || null; isi(k, i, v ? { jp: v, durasi_menit: v * info.menit_per_jp } : { jp: null }); }} /></td>
           <td>{s.tipe === 'materi' ? <>
               <select aria-label="Mata pelajaran" value={s.mapel_id!} onChange={e => isi(k, i, { mapel_id: Number(e.target.value) })}>{mp.map(m => <option key={m.id} value={m.id}>MP {m.nomor}: {m.nama}</option>)}</select>
@@ -98,7 +99,7 @@ export default function Editor() {
     </tbody></table>
     <h2>JP per mata pelajaran</h2>
     <table><thead><tr><th>Mata pelajaran</th><th>Terjadwal</th><th>Master</th></tr></thead><tbody>{mp.map(m => <tr key={m.id}><td>MP {m.nomor}: {m.nama}</td><td>{total.get(m.id) ?? 0}</td><td>{m.jp_teori + m.jp_praktik}</td></tr>)}</tbody></table>
-    {awas.map(a => <p key={a} className="awas">{a}</p>)}
+    {awas.filter(a => !a.includes('akhir pekan')).map(a => <p key={a} className="awas">{a}</p>)}
     {tanya && <dialog ref={dlg} onClose={() => setTanya(null)}><h2>Terapkan perubahan?</h2><ul>{tanya.baris.map((b, n) => <li key={n}>{b}</li>)}</ul>
       <button className="utama" onClick={() => { pakai(tanya.baru); setTanya(null); }}>Terapkan</button> <button onClick={() => setTanya(null)}>Batal</button></dialog>}
   </>);
