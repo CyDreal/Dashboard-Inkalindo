@@ -17,5 +17,5 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         if (error) alert('Gagal masuk: ' + error.message); }}>
         <label>Email <input name="email" type="email" required /></label> <label>Kata sandi <input name="sandi" type="password" required /></label> <button className="utama">Masuk</button>
       </form></main>);
-  return <div className="rangka"><nav><Link href="/">Jadwal pelatihan</Link><button onClick={() => db.auth.signOut()}>Keluar</button></nav><main>{children}</main></div>;
+  return <div className="rangka"><nav><strong>INKALINDO</strong><Link href="/">Beranda</Link><Link href="/jadwal">Jadwal pelatihan</Link><button onClick={() => db.auth.signOut()}>Keluar</button></nav><main>{children}</main></div>;
 }

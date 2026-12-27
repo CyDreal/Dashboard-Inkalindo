@@ -1,8 +1,15 @@
-body{margin:0;background:#f5f6f7;color:#17202a;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.rangka{display:flex;min-height:100vh}nav{width:200px;background:#fff;border-right:1px solid #ccd1d6;padding:16px;display:flex;flex-direction:column;gap:16px}
-main{flex:1;min-width:0;padding:16px;overflow-x:auto}
-input,select,button{font:inherit;padding:6px 8px;border:1px solid #9aa4ae;border-radius:4px;background:#fff}
-button{cursor:pointer}.utama{background:#0b5cab;border-color:#0b5cab;color:#fff}:focus-visible{outline:3px solid #0b5cab;outline-offset:1px}
-table{border-collapse:collapse;width:100%;background:#fff;min-width:950px}th,td{border:1px solid #ccd1d6;padding:4px 6px;height:44px;text-align:left}
-td input,td select{width:100%;box-sizing:border-box;border-color:transparent}.hari td{background:#e7ebef;font-weight:600}.hari input{width:auto}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+:root{--kertas:#f4f6f5;--tinta:#14261f;--hutan:#0f5c42;--muda:#e0ebe5;--garis:#c3d1ca;--merah:#a3162c}
+body{margin:0;background:var(--kertas);color:var(--tinta);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:light}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}a{color:var(--hutan)}
+.rangka{display:flex;min-height:100vh}nav{flex:0 0 200px;background:var(--hutan);padding:20px 16px;display:flex;flex-direction:column;gap:14px}nav strong,nav a{color:#fff;text-decoration:none}nav button{margin-top:24px}
+main{flex:1;min-width:0;padding:20px;overflow-x:auto}
+input,select,textarea,button{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--garis);border-radius:4px;background:#fff}
+button{cursor:pointer}button:disabled{opacity:.35;cursor:default}.utama{background:var(--hutan);border-color:var(--hutan);color:#fff}:focus-visible{outline:3px solid #d08a00;outline-offset:1px}
+table{border-collapse:collapse;width:100%;background:#fff}table.jadwal{min-width:1240px;table-layout:fixed}th,td{border:1px solid var(--garis);padding:4px 6px;height:44px;text-align:left}th{font-weight:600;background:var(--muda)}
+td input,td select,td textarea{width:100%;box-sizing:border-box;border-color:transparent;background:transparent}td input:hover,td textarea:hover,td select:hover{border-color:var(--garis)}textarea{resize:vertical;field-sizing:content}
+.hari td{background:var(--hutan);color:#fff;font-weight:600;border-color:var(--hutan)}.hari input{width:auto;background:#fff;color:var(--tinta)}.hari input[type=number]{width:64px;font-size:18px}
+tr.sasaran td{box-shadow:inset 0 3px var(--hutan)}.ikon{padding:4px;margin-right:2px;line-height:0;vertical-align:middle}.seret{cursor:grab}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.awas{color:var(--merah)}
+dialog{border:1px solid var(--garis);border-radius:6px;max-width:560px}
+@media(max-width:700px){.rangka{display:block}nav{flex-direction:row;flex-wrap:wrap}nav button{margin:0}}
